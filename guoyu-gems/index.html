@@ -944,6 +944,142 @@ html, body {
 
 @media (max-width: 440px) { .brand-pill .badge { display: none; } }
 
+/* ===== 答題換次數彈窗（第 1 關） ===== */
+.quiz-backdrop {
+  background: rgba(15, 8, 32, 0.94);
+}
+.quiz-card {
+  max-width: 560px;
+}
+.quiz-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.quiz-lead {
+  margin: 0;
+  font-size: clamp(15px, 3.6vw, 18px);
+  font-weight: 800;
+  color: #6b4e16;
+  line-height: 1.6;
+}
+.quiz-prompt {
+  font-size: clamp(19px, 4.4vw, 26px);
+}
+.quiz-guide {
+  font-size: 15px;
+  font-weight: 700;
+  color: #5f4c70;
+  text-align: center;
+}
+.quiz-word {
+  text-align: center;
+  font-size: clamp(26px, 6vw, 36px);
+  font-weight: 900;
+  color: #3b1e66;
+  line-height: 1.6;
+}
+.quiz-anvil {
+  align-self: center;
+  min-height: 52px;
+  min-width: 200px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  border: 2px dashed #d48914;
+  background: #fff8e6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #8a5a00;
+  font-size: 18px;
+  font-weight: 800;
+}
+.quiz-anvil.fused {
+  border-style: solid;
+  border-color: #27ae60;
+  background: #dcfce7;
+  color: #145a32;
+}
+.quiz-anvil-result {
+  font-size: 38px;
+  font-weight: 900;
+}
+.quiz-gem-tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 8px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 45%, #232a5c 0%, #141838 100%);
+  border: 2px solid rgba(246, 196, 83, 0.45);
+}
+.quiz-gem {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.16s ease, filter 0.16s ease;
+  flex-shrink: 0;
+}
+.quiz-gem img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.52));
+}
+.quiz-gem-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92), 0 0 14px rgba(0, 0, 0, 0.72);
+  pointer-events: none;
+}
+.quiz-gem.selected {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 14px #ffd866);
+}
+.quiz-gem.answer-glow {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 18px #58f3a7);
+}
+.quiz-gem.dimmed { opacity: 0.4; }
+.quiz-gem:disabled { cursor: default; }
+.feedback-box.info { background: #e8f1ff; color: #1e3a8a; }
+@media (max-width: 440px) {
+  .quiz-gem { width: 72px; height: 72px; }
+  .quiz-gem-label { font-size: 30px; }
+  .quiz-card { padding: 14px; gap: 10px; }
+}
+.quiz-card > .btn-gold {
+  position: sticky;
+  bottom: -14px;
+  z-index: 2;
+  box-shadow: 0 -6px 14px rgba(255, 253, 248, 0.95);
+}
+@media (max-width: 440px) {
+  .quiz-gem-tray { padding: 8px 6px; gap: 8px; }
+  .quiz-gem { width: 66px; height: 66px; }
+  .quiz-gem-label { font-size: 28px; }
+  .quiz-anvil { min-height: 44px; }
+  .quiz-anvil-result { font-size: 32px; }
+}
+
   </style>
 </head>
 <body>
@@ -1658,6 +1794,322 @@ const QUESTIONS = [
     explain: "課本第 111 頁寫著：「月亮一進去，立刻閒得發慌。」",
     source: "課本 p.111（full_9117.jpg）",
     ttsSafe: "讀完課文後回答問題：月亮一進門，立刻怎麼了？",
+  },
+  // ---------- 補充次數用的短題（取自 Mick 題庫 B 挑字、C 多音字，未改題目內容） ----------
+  {
+    id: "B2",
+    category: "B",
+    stageHint: "refill",
+    lesson: 12,
+    targetChar: "音",
+    wordMask: "（ㄧㄣ）樂",
+    prompt: "從相似字寶石中，敲出正確的字：（ㄧㄣ）樂",
+    choices: ["音", "竟", "意", "章"],
+    answer: "音",
+    hint: "再仔細看看每一顆字的樣子，找出正確的那一顆！",
+    explain: "「（ㄧㄣ）樂」的正確答案是「音」。",
+    source: "題庫 B 挑字 B2",
+    ttsSafe: "從相似字寶石中，找出正確的字。",
+  },
+  {
+    id: "B3",
+    category: "B",
+    stageHint: "refill",
+    lesson: 12,
+    targetChar: "意",
+    wordMask: "心（ㄧˋ）",
+    prompt: "從相似字寶石中，敲出正確的字：心（ㄧˋ）",
+    choices: ["意", "竟", "音", "章"],
+    answer: "意",
+    hint: "再仔細看看每一顆字的樣子，找出正確的那一顆！",
+    explain: "「心（ㄧˋ）」的正確答案是「意」。",
+    source: "題庫 B 挑字 B3",
+    ttsSafe: "從相似字寶石中，找出正確的字。",
+  },
+  {
+    id: "B4",
+    category: "B",
+    stageHint: "refill",
+    lesson: 12,
+    targetChar: "章",
+    wordMask: "文（ㄓㄤ）",
+    prompt: "從相似字寶石中，敲出正確的字：文（ㄓㄤ）",
+    choices: ["章", "竟", "音", "意"],
+    answer: "章",
+    hint: "再仔細看看每一顆字的樣子，找出正確的那一顆！",
+    explain: "「文（ㄓㄤ）」的正確答案是「章」。",
+    source: "題庫 B 挑字 B4",
+    ttsSafe: "從相似字寶石中，找出正確的字。",
+  },
+  {
+    id: "B6",
+    category: "B",
+    stageHint: "refill",
+    lesson: 12,
+    targetChar: "由",
+    wordMask: "理（ㄧㄡˊ）",
+    prompt: "從相似字寶石中，敲出正確的字：理（ㄧㄡˊ）",
+    choices: ["由", "曲"],
+    answer: "由",
+    hint: "再仔細看看每一顆字的樣子，找出正確的那一顆！",
+    explain: "「理（ㄧㄡˊ）」的正確答案是「由」。",
+    source: "題庫 B 挑字 B6",
+    ttsSafe: "從相似字寶石中，找出正確的字。",
+  },
+  {
+    id: "B8",
+    category: "B",
+    stageHint: "refill",
+    lesson: 12,
+    targetChar: "賞",
+    wordMask: "欣（ㄕㄤˇ）",
+    prompt: "從相似字寶石中，敲出正確的字：欣（ㄕㄤˇ）",
+    choices: ["賞", "掌"],
+    answer: "賞",
+    hint: "再仔細看看每一顆字的樣子，找出正確的那一顆！",
+    explain: "「欣（ㄕㄤˇ）」的正確答案是「賞」。",
+    source: "題庫 B 挑字 B8",
+    ttsSafe: "從相似字寶石中，找出正確的字。",
+  },
+  {
+    id: "B9",
+    category: "B",
+    stageHint: "refill",
+    lesson: 11,
+    targetChar: "東",
+    wordMask: "（ㄉㄨㄥ）方",
+    prompt: "從相似字寶石中，敲出正確的字：（ㄉㄨㄥ）方",
+    choices: ["東", "果", "束"],
+    answer: "東",
+    hint: "再仔細看看每一顆字的樣子，找出正確的那一顆！",
+    explain: "「（ㄉㄨㄥ）方」的正確答案是「東」。",
+    source: "題庫 B 挑字 B9",
+    ttsSafe: "從相似字寶石中，找出正確的字。",
+  },
+  {
+    id: "B10",
+    category: "B",
+    stageHint: "refill",
+    lesson: 11,
+    targetChar: "果",
+    wordMask: "水（ㄍㄨㄛˇ）",
+    prompt: "從相似字寶石中，敲出正確的字：水（ㄍㄨㄛˇ）",
+    choices: ["果", "東", "束"],
+    answer: "果",
+    hint: "再仔細看看每一顆字的樣子，找出正確的那一顆！",
+    explain: "「水（ㄍㄨㄛˇ）」的正確答案是「果」。",
+    source: "題庫 B 挑字 B10",
+    ttsSafe: "從相似字寶石中，找出正確的字。",
+  },
+  {
+    id: "B11",
+    category: "B",
+    stageHint: "refill",
+    lesson: 11,
+    targetChar: "束",
+    wordMask: "花（ㄕㄨˋ）",
+    prompt: "從相似字寶石中，敲出正確的字：花（ㄕㄨˋ）",
+    choices: ["束", "東", "果"],
+    answer: "束",
+    hint: "再仔細看看每一顆字的樣子，找出正確的那一顆！",
+    explain: "「花（ㄕㄨˋ）」的正確答案是「束」。",
+    source: "題庫 B 挑字 B11",
+    ttsSafe: "從相似字寶石中，找出正確的字。",
+  },
+  {
+    id: "B12",
+    category: "B",
+    stageHint: "refill",
+    lesson: 11,
+    targetChar: "門",
+    wordMask: "敲（ㄇㄣˊ）",
+    prompt: "從相似字寶石中，敲出正確的字：敲（ㄇㄣˊ）",
+    choices: ["門", "鬥"],
+    answer: "門",
+    hint: "再仔細看看每一顆字的樣子，找出正確的那一顆！",
+    explain: "「敲（ㄇㄣˊ）」的正確答案是「門」。",
+    source: "題庫 B 挑字 B12",
+    ttsSafe: "從相似字寶石中，找出正確的字。",
+  },
+  {
+    id: "B13",
+    category: "B",
+    stageHint: "refill",
+    lesson: 11,
+    targetChar: "鬥",
+    wordMask: "奮（ㄉㄡˋ）",
+    prompt: "從相似字寶石中，敲出正確的字：奮（ㄉㄡˋ）",
+    choices: ["鬥", "門"],
+    answer: "鬥",
+    hint: "再仔細看看每一顆字的樣子，找出正確的那一顆！",
+    explain: "「奮（ㄉㄡˋ）」的正確答案是「鬥」。",
+    source: "題庫 B 挑字 B13",
+    ttsSafe: "從相似字寶石中，找出正確的字。",
+  },
+  {
+    id: "B14",
+    category: "B",
+    stageHint: "refill",
+    lesson: 11,
+    targetChar: "加",
+    wordMask: "（ㄐㄧㄚ）法",
+    prompt: "從相似字寶石中，敲出正確的字：（ㄐㄧㄚ）法",
+    choices: ["加", "力", "動", "功"],
+    answer: "加",
+    hint: "再仔細看看每一顆字的樣子，找出正確的那一顆！",
+    explain: "「（ㄐㄧㄚ）法」的正確答案是「加」。",
+    source: "題庫 B 挑字 B14",
+    ttsSafe: "從相似字寶石中，找出正確的字。",
+  },
+  {
+    id: "B15",
+    category: "B",
+    stageHint: "refill",
+    lesson: 11,
+    targetChar: "動",
+    wordMask: "（ㄉㄨㄥˋ）物",
+    prompt: "從相似字寶石中，敲出正確的字：（ㄉㄨㄥˋ）物",
+    choices: ["動", "力", "加", "功"],
+    answer: "動",
+    hint: "再仔細看看每一顆字的樣子，找出正確的那一顆！",
+    explain: "「（ㄉㄨㄥˋ）物」的正確答案是「動」。",
+    source: "題庫 B 挑字 B15",
+    ttsSafe: "從相似字寶石中，找出正確的字。",
+  },
+  {
+    id: "B16",
+    category: "B",
+    stageHint: "refill",
+    lesson: 11,
+    targetChar: "功",
+    wordMask: "（ㄍㄨㄥ）課",
+    prompt: "從相似字寶石中，敲出正確的字：（ㄍㄨㄥ）課",
+    choices: ["功", "力", "加", "動"],
+    answer: "功",
+    hint: "再仔細看看每一顆字的樣子，找出正確的那一顆！",
+    explain: "「（ㄍㄨㄥ）課」的正確答案是「功」。",
+    source: "題庫 B 挑字 B16",
+    ttsSafe: "從相似字寶石中，找出正確的字。",
+  },
+  {
+    id: "C2",
+    category: "C",
+    stageHint: "refill",
+    lesson: 12,
+    targetChar: "",
+    wordDisplay: "[[倒退]]",
+    prompt: "把詞語丟進正確讀音的寶箱：",
+    choices: ["ㄉㄠˋ", "ㄉㄠˇ"],
+    answer: "ㄉㄠˋ",
+    hint: "想想看這個詞語平常怎麼念，再選一次！",
+    explain: "「倒退」讀作「ㄉㄠˋ」。",
+    source: "題庫 C 多音字 C2",
+    ttsAfter: "倒退，ㄉㄠˋ。",
+  },
+  {
+    id: "C3",
+    category: "C",
+    stageHint: "refill",
+    lesson: 12,
+    targetChar: "",
+    wordDisplay: "[[跌倒]]",
+    prompt: "把詞語丟進正確讀音的寶箱：",
+    choices: ["ㄉㄠˇ", "ㄉㄠˋ"],
+    answer: "ㄉㄠˇ",
+    hint: "想想看這個詞語平常怎麼念，再選一次！",
+    explain: "「跌倒」讀作「ㄉㄠˇ」。",
+    source: "題庫 C 多音字 C3",
+    ttsAfter: "跌倒，ㄉㄠˇ。",
+  },
+  {
+    id: "C5",
+    category: "C",
+    stageHint: "refill",
+    lesson: 12,
+    targetChar: "",
+    wordDisplay: "[[長大]]",
+    prompt: "把詞語丟進正確讀音的寶箱：",
+    choices: ["ㄓㄤˇ", "ㄔㄤˊ"],
+    answer: "ㄓㄤˇ",
+    hint: "想想看這個詞語平常怎麼念，再選一次！",
+    explain: "「長大」讀作「ㄓㄤˇ」。",
+    source: "題庫 C 多音字 C5",
+    ttsAfter: "長大，ㄓㄤˇ。",
+  },
+  {
+    id: "C6",
+    category: "C",
+    stageHint: "refill",
+    lesson: 12,
+    targetChar: "",
+    wordDisplay: "[[校長]]",
+    prompt: "把詞語丟進正確讀音的寶箱：",
+    choices: ["ㄓㄤˇ", "ㄔㄤˊ"],
+    answer: "ㄓㄤˇ",
+    hint: "想想看這個詞語平常怎麼念，再選一次！",
+    explain: "「校長」讀作「ㄓㄤˇ」。",
+    source: "題庫 C 多音字 C6",
+    ttsAfter: "校長，ㄓㄤˇ。",
+  },
+  {
+    id: "C7",
+    category: "C",
+    stageHint: "refill",
+    lesson: 12,
+    targetChar: "",
+    wordDisplay: "[[彎曲]]",
+    prompt: "把詞語丟進正確讀音的寶箱：",
+    choices: ["ㄑㄩ", "ㄑㄩˇ"],
+    answer: "ㄑㄩ",
+    hint: "想想看這個詞語平常怎麼念，再選一次！",
+    explain: "「彎曲」讀作「ㄑㄩ」。",
+    source: "題庫 C 多音字 C7",
+    ttsAfter: "彎曲，ㄑㄩ。",
+  },
+  {
+    id: "C8",
+    category: "C",
+    stageHint: "refill",
+    lesson: 12,
+    targetChar: "",
+    wordDisplay: "[[歌曲]]",
+    prompt: "把詞語丟進正確讀音的寶箱：",
+    choices: ["ㄑㄩˇ", "ㄑㄩ"],
+    answer: "ㄑㄩˇ",
+    hint: "想想看這個詞語平常怎麼念，再選一次！",
+    explain: "「歌曲」讀作「ㄑㄩˇ」。",
+    source: "題庫 C 多音字 C8",
+    ttsAfter: "歌曲，ㄑㄩˇ。",
+  },
+  {
+    id: "C9",
+    category: "C",
+    stageHint: "refill",
+    lesson: 12,
+    targetChar: "",
+    wordDisplay: "[[仔細]]",
+    prompt: "把詞語丟進正確讀音的寶箱：",
+    choices: ["ㄗˇ", "ㄗㄞˇ"],
+    answer: "ㄗˇ",
+    hint: "想想看這個詞語平常怎麼念，再選一次！",
+    explain: "「仔細」讀作「ㄗˇ」。",
+    source: "題庫 C 多音字 C9",
+    ttsAfter: "仔細，ㄗˇ。",
+  },
+  {
+    id: "C10",
+    category: "C",
+    stageHint: "refill",
+    lesson: 12,
+    targetChar: "",
+    wordDisplay: "[[牛仔]]",
+    prompt: "把詞語丟進正確讀音的寶箱：",
+    choices: ["ㄗㄞˇ", "ㄗˇ"],
+    answer: "ㄗㄞˇ",
+    hint: "想想看這個詞語平常怎麼念，再選一次！",
+    explain: "「牛仔」讀作「ㄗㄞˇ」。",
+    source: "題庫 C 多音字 C10",
+    ttsAfter: "牛仔，ㄗㄞˇ。",
   },
 ];
 
@@ -2404,6 +2856,7 @@ function defaultSave() {
     roundsCompleted: 0,
     vault: {},
     writeCounts: {},
+    priorityWrong: [],
     lastUpdated: getTodayKey(),
   };
 }
@@ -2419,6 +2872,7 @@ function loadSave() {
       roundsCompleted: Number(p.roundsCompleted) || 0,
       vault: p.vault && typeof p.vault === "object" ? p.vault : {},
       writeCounts: p.writeCounts && typeof p.writeCounts === "object" ? p.writeCounts : {},
+    priorityWrong: Array.isArray(p.priorityWrong) ? p.priorityWrong.filter((x) => typeof x === "string") : [],
       lastUpdated: p.lastUpdated || getTodayKey(),
     };
   } catch (_) {
@@ -2460,7 +2914,7 @@ const state = {
   stage: STAGES[0],
   // Match-3
   board: [],
-  moves: 20,
+  moves: 0,
   score: 0,
   targetIdx: 0,
   collectedParts: [], // e.g. ["扌"]
@@ -2469,8 +2923,13 @@ const state = {
   showHint: false,
   toastText: "",
   toastTimer: null,
-  rescueQuiz: null, // { q, feedback, solved }
-  usedRescueIds: [],
+  quiz: null, // 答題換次數：{ q, purpose: "gate"|"refill"|"review", ... }
+  pendingGate: false, // 複習題結束後，接著出這個字的合字題
+  pendingBoss: false, // 魔王關前的錯題複習
+  quizSerial: 0, // 本關已出過幾題
+  usedQuizIds: [],
+  retryQueue: [], // [{ id, due }] 答錯的題目，隔 3 題後再考
+  retriedIds: [],
   // Handwriting
   writeChar: "撥",
   writeMode: 1, // 1=描紅, 2=淡提示, 3=看注音自己寫
@@ -2669,19 +3128,23 @@ async function ensureSolvableForTarget() {
 
 function startStage(stageObj) {
   state.stage = stageObj;
-  state.moves = stageObj.moves;
+  state.moves = 0; // 沒有開場步數：先答題，答完才有 3 次
   state.score = 0;
   state.targetIdx = 0;
   state.collectedParts = [];
   state.selectedCell = null;
   state.busy = false;
   state.showHint = false;
-  state.rescueQuiz = null;
-  state.usedRescueIds = [];
+  state.quiz = null;
+  state.pendingGate = false;
+  state.quizSerial = 0;
+  state.usedQuizIds = [];
+  state.retryQueue = [];
+  state.retriedIds = [];
   state.board = generateSolvableBoard(getNeededTypes());
   state.screen = "match3";
   sound.playTrack("match");
-  render();
+  beginCharacterQuiz();
 }
 
 function applyGravityAndRefill(board) {
@@ -2714,7 +3177,7 @@ function addExplosion3x3(clearSet, cr, cc) {
 }
 
 async function attemptSwap(r1, c1, r2, c2) {
-  if (state.busy || state.rescueQuiz) return;
+  if (state.busy || state.quiz || state.moves <= 0) return;
   if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
   const a = state.board[r1][c1];
   const b = state.board[r2][c2];
@@ -2739,6 +3202,7 @@ async function attemptSwap(r1, c1, r2, c2) {
     sound.playRainbow();
     // Direct player swap with rainbow fills target component if needed!
     const comp = state.stage.components[other.type];
+    state.moveClearedComps = [comp];
     collectPartIfNeeded(comp);
     await clearAndCascade(clearSet, [], 1);
     await postMoveCheck();
@@ -2757,6 +3221,7 @@ async function attemptSwap(r1, c1, r2, c2) {
     const partner = a.special === "bomb" ? b : a;
     addExplosion3x3(clearSet, bombPos[0], bombPos[1]);
     sound.playBomb();
+    state.moveClearedComps = [state.stage.components[partner.type]];
     collectPartIfNeeded(state.stage.components[partner.type]);
     await clearAndCascade(clearSet, [], 1);
     await postMoveCheck();
@@ -2783,8 +3248,10 @@ async function attemptSwap(r1, c1, r2, c2) {
   // Direct player move (isCascade = false): fill needed target parts!
   const clearSet = new Set();
   const spawns = [];
+  state.moveClearedComps = [];
   for (const g of groups) {
     const comp = state.stage.components[g.type];
+    state.moveClearedComps.push(comp);
     collectPartIfNeeded(comp);
     for (const [r, c] of g.coords) {
       clearSet.add(r + "," + c);
@@ -2887,27 +3354,244 @@ async function postMoveCheck() {
     return;
   }
 
-  // Check out of moves -> friendly mini-quiz (+5 moves, never fail!)
+  // 這一次消到的寶石不是這個字要用的部件：只給一般提醒，不透露答案
+  const cleared = state.moveClearedComps || [];
+  if (target && cleared.length > 0 && !cleared.some((c) => target.parts.includes(c))) {
+    state.toastText = "這顆寶石不是這個字要用的部件喔！";
+    if (state.toastTimer) clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => {
+      state.toastText = "";
+      render();
+    }, 1600);
+  }
+  state.moveClearedComps = [];
+
+  // 次數用完但還沒合成：再答一題，補充 3 次；已收集的部件保留
   if (state.moves <= 0) {
-    openRescueQuiz();
+    await ensureSolvableForTarget();
+    openRefillQuiz();
     return;
   }
 
   await ensureSolvableForTarget();
 }
 
-function openRescueQuiz() {
+// ===== 答題換次數（第 1 關） =====
+const GATE_QUESTION_BY_CHAR = { "撥": "A1", "潑": "A2", "波": "A3", "坡": "A4" };
+const MOVES_PER_QUIZ = 3;
+
+function findQuestion(id) {
+  return QUESTIONS.find((q) => q.id === id) || null;
+}
+
+function markQuestionWrong(id) {
+  if (!save.priorityWrong.includes(id)) save.priorityWrong.unshift(id);
+  if (save.priorityWrong.length > 30) save.priorityWrong.pop();
+  persistSave();
+}
+
+function markQuestionClean(id) {
+  if (save.priorityWrong.includes(id)) {
+    save.priorityWrong = save.priorityWrong.filter((x) => x !== id);
+    persistSave();
+  }
+}
+
+function scheduleRetry(id) {
+  if (state.retriedIds.includes(id)) return;
+  state.retriedIds.push(id);
+  // 隔 3 題後再考：之後再出 3 題，第 4 題就是這一題
+  state.retryQueue.push({ id, due: state.quizSerial + 3 });
+}
+
+function takeDueRetry(force) {
+  const idx = state.retryQueue.findIndex((r) => force || state.quizSerial >= r.due);
+  if (idx < 0) return null;
+  const item = state.retryQueue.splice(idx, 1)[0];
+  return findQuestion(item.id);
+}
+
+// 補充次數的短題：只用題庫裡的挑字（B）與多音字（C），不重複，錯過的題目優先
+function pickRefillQuestion() {
+  const retry = takeDueRetry(false);
+  if (retry) return { q: retry, isRetry: true };
   const pool = QUESTIONS.filter(
-    (q) => (q.category === "B" || q.category === "C" || (q.category === "F" && q.subType === "choice")) && !state.usedRescueIds.includes(q.id)
+    (q) => (q.category === "B" || q.category === "C") && !state.usedQuizIds.includes(q.id) && !state.retriedIds.includes(q.id)
   );
-  const chosen = pool[0] || QUESTIONS.find((q) => q.category === "B");
-  if (chosen) state.usedRescueIds.push(chosen.id);
-  state.rescueQuiz = {
-    q: chosen,
-    choices: shuffle(chosen.choices || []),
+  const wrong = pool.filter((q) => save.priorityWrong.includes(q.id) || q.priority);
+  const source = wrong.length > 0 ? wrong : pool;
+  let chosen = source.length > 0 ? shuffle(source)[0] : null;
+  if (!chosen) {
+    // 全部出過：重新開始，仍然優先錯過的題目
+    const all = QUESTIONS.filter((q) => q.category === "B" || q.category === "C");
+    const again = all.filter((q) => save.priorityWrong.includes(q.id) || q.priority);
+    chosen = shuffle(again.length > 0 ? again : all)[0];
+  }
+  return { q: chosen, isRetry: false };
+}
+
+function presentQuiz(q, purpose, isRetry = false) {
+  if (!q) return;
+  state.quizSerial++;
+  if (!state.usedQuizIds.includes(q.id)) state.usedQuizIds.push(q.id);
+  const gems = q.category === "A" || q.category === "B" ? shuffle(q.gems || q.choices || []) : [];
+  state.quiz = {
+    q,
+    purpose,
+    isRetry,
+    gems,
+    choices: shuffle(q.choices || []),
+    selectedGemIdx: null,
+    attempts: 0,
+    missed: false,
+    resolved: false,
+    demonstrated: false,
     feedback: "",
-    solved: false,
+    feedbackKind: "",
+    finished: false,
   };
+  state.selectedCell = null;
+  render();
+}
+
+// 每個字開始前：若有到期的錯題先複習，再出這個字的合字題
+function beginCharacterQuiz() {
+  state.moves = 0;
+  const retry = takeDueRetry(false);
+  if (retry) {
+    state.pendingGate = true;
+    presentQuiz(retry, "review", true);
+    return;
+  }
+  openGateQuiz();
+}
+
+function openGateQuiz() {
+  state.pendingGate = false;
+  const target = state.stage.targets[state.targetIdx];
+  const q = findQuestion(GATE_QUESTION_BY_CHAR[target.char]);
+  presentQuiz(q, "gate");
+}
+
+function openRefillQuiz() {
+  const pick = pickRefillQuestion();
+  presentQuiz(pick.q, "refill", pick.isRetry);
+}
+
+function quizWrong(qz, customFeedback) {
+  qz.attempts++;
+  qz.missed = true;
+  sound.playWrong();
+  markQuestionWrong(qz.q.id);
+  scheduleRetry(qz.q.id);
+  if (qz.attempts === 1) {
+    qz.feedback = customFeedback || ("再想想看喔！" + (qz.q.hint || ""));
+    qz.feedbackKind = "err";
+  } else {
+    // 第二次答錯：示範正解，之後仍然可以繼續（一樣給 3 次）
+    qz.resolved = true;
+    qz.demonstrated = true;
+    qz.feedback = "示範正解：" + (qz.q.explain || "");
+    qz.feedbackKind = "info";
+  }
+  qz.selectedGemIdx = null;
+  render();
+}
+
+function quizCorrect(qz) {
+  qz.resolved = true;
+  sound.playCorrect();
+  if (!qz.missed) markQuestionClean(qz.q.id);
+  // 合字題答對後不顯示說明，避免在盤面上透露要消哪些部件
+  qz.feedback = qz.q.category === "A" ? "答對了！" : "答對了！" + (qz.q.explain || "");
+  qz.feedbackKind = "ok";
+  qz.selectedGemIdx = null;
+  render();
+}
+
+function answerQuizGem(idx) {
+  const qz = state.quiz;
+  if (!qz || qz.resolved) return;
+  if (qz.selectedGemIdx === null) {
+    qz.selectedGemIdx = idx;
+    sound.playClick();
+    render();
+    return;
+  }
+  if (qz.selectedGemIdx === idx) {
+    qz.selectedGemIdx = null;
+    render();
+    return;
+  }
+  const q = qz.q;
+  const a = qz.gems[qz.selectedGemIdx];
+  const b = qz.gems[idx];
+  const parts = q.parts || [];
+  const ok = (a === parts[0] && b === parts[1]) || (a === parts[1] && b === parts[0]);
+  if (ok) {
+    quizCorrect(qz);
+    return;
+  }
+  const trap = (q.traps && (q.traps[a + "+" + b] || q.traps[b + "+" + a])) || null;
+  quizWrong(qz, trap ? trap.msg : "");
+}
+
+function answerQuizGemSingle(idx) {
+  const qz = state.quiz;
+  if (!qz || qz.resolved) return;
+  const pick = qz.gems[idx];
+  if (pick === qz.q.answer) quizCorrect(qz);
+  else quizWrong(qz, (qz.q.wrongExplain && qz.q.wrongExplain[pick]) || "");
+}
+
+function answerQuizChoice(pick) {
+  const qz = state.quiz;
+  if (!qz || qz.resolved) return;
+  if (qz.q.category === "B") {
+    if (pick === qz.q.answer) quizCorrect(qz);
+    else quizWrong(qz, (qz.q.wrongExplain && qz.q.wrongExplain[pick]) || "");
+    return;
+  }
+  if (pick === qz.q.answer) quizCorrect(qz);
+  else quizWrong(qz, "");
+}
+
+// 關卡結束前，把還沒重考的錯題補考（已到時間的先出）
+function flushRetriesBeforeBoss() {
+  if (state.retryQueue.length === 0) return false;
+  const q = takeDueRetry(false) || takeDueRetry(true);
+  if (!q) return false;
+  state.pendingBoss = true;
+  state.pendingGate = false;
+  state.screen = "match3";
+  presentQuiz(q, "review", true);
+  return true;
+}
+
+function finishQuiz() {
+  const qz = state.quiz;
+  if (!qz || !qz.resolved || qz.finished) return;
+  qz.finished = true;
+  sound.stopVoice();
+  const purpose = qz.purpose;
+  state.quiz = null;
+  if (purpose === "review") {
+    if (state.pendingGate) {
+      openGateQuiz();
+      return;
+    }
+    if (state.pendingBoss) {
+      if (!flushRetriesBeforeBoss()) {
+        state.pendingBoss = false;
+        startBossRound();
+      }
+      return;
+    }
+    render();
+    return;
+  }
+  // 答對或示範正解後，都可以消 3 次（每次答題只給一次）
+  state.moves = MOVES_PER_QUIZ;
   render();
 }
 
@@ -3321,11 +4005,12 @@ function continueAfterWriting() {
     state.targetIdx++;
     state.collectedParts = [];
     state.showHint = false;
+    state.moves = 0;
     state.board = generateSolvableBoard(getNeededTypes());
     state.screen = "match3";
     sound.playTrack("match");
-    render();
-  } else {
+    beginCharacterQuiz();
+  } else if (!flushRetriesBeforeBoss()) {
     startBossRound();
   }
 }
@@ -3456,6 +4141,70 @@ function renderHome() {
   );
 }
 
+function renderQuizModal() {
+  const qz = state.quiz;
+  if (!qz || !qz.q) return "";
+  const q = qz.q;
+  const badge = qz.purpose === "gate" ? "先答這一題" : qz.purpose === "refill" ? "補充次數" : "再考一次";
+  const lead = qz.purpose === "gate"
+    ? "先答對這一題，就能消 3 次！"
+    : qz.purpose === "refill"
+      ? "次數用完了，答對再消 3 次！"
+      : "這題之前答錯過，再挑戰一次！";
+  const canSpeak = q.category === "C" ? (qz.resolved && Boolean(q.ttsAfter)) : Boolean(q.ttsSafe);
+
+  let body = "";
+  if (q.category === "A" || q.category === "B") {
+    const tiles = qz.gems.map((ch, idx) => {
+      const isSel = qz.selectedGemIdx === idx;
+      const isAns = qz.demonstrated && (q.category === "A" ? (q.parts || []).includes(ch) : ch === q.answer);
+      const cls = ["quiz-gem", isSel ? "selected" : "", isAns ? "answer-glow" : (qz.demonstrated ? "dimmed" : "")].filter(Boolean).join(" ");
+      const img = ASSETS[["gem_ruby", "gem_sapphire", "gem_emerald", "gem_topaz", "gem_amethyst", "gem_aqua"][idx % 6]] || "";
+      return '<button class="' + cls + '" data-quiz-gem="' + idx + '"' + (qz.resolved ? " disabled" : "") + '>' +
+        (img ? '<img src="' + img + '" alt="" />' : "") +
+        '<span class="quiz-gem-label">' + escapeHtml(ch) + '</span>' +
+      '</button>';
+    }).join("");
+    const slot = q.category === "A"
+      ? (qz.demonstrated
+          ? '<span class="quiz-anvil-result">' + escapeHtml(q.answer) + '</span><span>' + toRubyHtml(q.fullWord || "") + '</span>'
+          : qz.resolved
+            ? '<span>答對了！</span>'
+            : qz.selectedGemIdx !== null
+              ? '<span>已選「' + escapeHtml(qz.gems[qz.selectedGemIdx]) + '」＋ 再選一顆</span>'
+              : '<span>部件合成台</span>')
+      : "";
+    body =
+      (q.category === "A" ? '<div class="quiz-guide">依序點選兩顆部件寶石，把它們合在一起！</div>' : '<div class="quiz-guide">點選一顆正確的字！</div>') +
+      (slot ? '<div class="quiz-anvil ' + (qz.demonstrated ? "fused" : "") + '">' + slot + '</div>' : "") +
+      '<div class="quiz-gem-tray">' + tiles + '</div>';
+  } else {
+    const word = q.wordDisplay ? '<div class="quiz-word">' + toRubyHtml(q.wordDisplay) + '</div>' : "";
+    const btns = qz.choices.map((ch) => {
+      const cls = "choice-btn" + (qz.demonstrated && ch === q.answer ? " correct" : "");
+      return '<button class="' + cls + '" data-quiz-choice="' + escapeHtml(ch) + '"' + (qz.resolved ? " disabled" : "") + '>' + toRubyHtml(ch) + '</button>';
+    }).join("");
+    body = word + '<div class="choices-col">' + btns + '</div>';
+  }
+
+  const continueLabel = qz.purpose === "review" ? "繼續" : "開始消寶石（3 次）";
+  return (
+    '<div class="modal-backdrop quiz-backdrop">' +
+      '<div class="modal-card quiz-card">' +
+        '<div class="quiz-head">' +
+          '<div class="boss-badge">' + badge + '</div>' +
+          (canSpeak ? '<button class="btn btn-secondary btn-sm" data-action="quiz-speak">' + ICONS.speaker + ' 念題目</button>' : "") +
+        '</div>' +
+        '<p class="quiz-lead">' + toRubyHtml(lead) + '</p>' +
+        '<p class="q-prompt quiz-prompt">' + toRubyHtml(q.prompt) + '</p>' +
+        body +
+        (qz.feedback ? '<div class="feedback-box ' + qz.feedbackKind + '">' + toRubyHtml(qz.feedback) + '</div>' : "") +
+        (qz.resolved ? '<button class="btn btn-gold" data-action="quiz-continue">' + continueLabel + '</button>' : "") +
+      '</div>' +
+    '</div>'
+  );
+}
+
 function renderMatch3(clearingSet = null, bursting = false) {
   const st = state.stage;
   const target = st.targets[state.targetIdx];
@@ -3499,23 +4248,7 @@ function renderMatch3(clearingSet = null, bursting = false) {
     }
   }
 
-  let rescueModal = "";
-  if (state.rescueQuiz && state.rescueQuiz.q) {
-    const rq = state.rescueQuiz.q;
-    const chBtns = state.rescueQuiz.choices.map((ch) =>
-      '<button class="choice-btn" data-rescue-choice="' + escapeHtml(ch) + '">' + toRubyHtml(ch) + '</button>'
-    ).join("");
-    rescueModal =
-      '<div class="modal-backdrop">' +
-        '<div class="modal-card">' +
-          '<div class="boss-badge" style="align-self:flex-start">補充步數</div>' +
-          '<p class="q-prompt">' + toRubyHtml("步數用完囉！答對這一題就補充 5 步，繼續玩！") + '</p>' +
-          '<p class="q-prompt" style="font-size:20px">' + toRubyHtml(rq.prompt) + '</p>' +
-          '<div class="choices-col">' + chBtns + '</div>' +
-          (state.rescueQuiz.feedback ? '<div class="feedback-box err">' + toRubyHtml(state.rescueQuiz.feedback) + '</div>' : "") +
-        '</div>' +
-      '</div>';
-  }
+  const quizModal = renderQuizModal();
 
   return (
     '<div class="match-layout">' +
@@ -3523,13 +4256,13 @@ function renderMatch3(clearingSet = null, bursting = false) {
         '<div class="hud-top-row">' +
           '<div class="target-progress">' + dotsHtml + '</div>' +
           '<div style="display:flex;gap:6px">' +
-            '<span class="stat-pill ' + (state.moves <= 5 ? "moves-low" : "") + '">剩餘 ' + state.moves + ' 步</span>' +
+            '<span class="stat-pill ' + (state.moves <= 1 ? "moves-low" : "") + '">可消 ' + state.moves + ' 次</span>' +
             '<span class="stat-pill">分數 ' + state.score + '</span>' +
           '</div>' +
         '</div>' +
         '<div class="target-box">' +
           '<div>' +
-            '<div style="font-size:12px;font-weight:800;color:#8a5a00">目標合字（各消一組三顆）</div>' +
+            '<div style="font-size:12px;font-weight:800;color:#8a5a00">目標合字・已收集 ' + state.collectedParts.length + ' / 2</div>' +
             '<div class="target-word">' + toRubyHtml(target.wordMask) + '</div>' +
           '</div>' +
           '<div class="target-slots">' +
@@ -3539,18 +4272,18 @@ function renderMatch3(clearingSet = null, bursting = false) {
           '</div>' +
         '</div>' +
         '<div class="hud-actions">' +
-          '<button class="btn btn-secondary btn-sm" data-action="match-hint">需要提示</button>' +
+          (state.moves <= 0 && !state.quiz ? '<button class="btn btn-gold btn-sm" data-action="open-quiz">先答題</button>' : "") +
           '<button class="btn btn-secondary btn-sm" data-action="match-speak">' + ICONS.speaker + ' 念題目</button>' +
           '<button class="btn btn-secondary btn-sm" data-action="next-bgm">換一首歌</button>' +
         '</div>' +
-        (state.showHint ? '<div class="hud-hint-text">' + toRubyHtml(target.hint) + '</div>' : "") +
+        (state.moves <= 0 && !state.quiz ? '<div class="hud-hint-text">先答一題，才能消寶石喔！</div>' : "") +
       '</div>' +
       '<div class="board-shell" id="board-shell">' +
         '<div class="board-grid" id="board-grid">' + gridHtml + '</div>' +
         (state.toastText ? '<div class="board-toast">' + escapeHtml(state.toastText) + '</div>' : "") +
       '</div>' +
     '</div>' +
-    rescueModal
+    quizModal
   );
 }
 
@@ -3796,7 +4529,7 @@ function bindEvents() {
   if (grid) {
     let dragStart = null;
     grid.addEventListener("pointerdown", (e) => {
-      if (state.busy || state.rescueQuiz) return;
+      if (state.busy || state.quiz || state.moves <= 0) return;
       const cellEl = e.target.closest(".gem-cell[data-r]");
       if (!cellEl) return;
       const r = Number(cellEl.dataset.r);
@@ -3843,32 +4576,38 @@ function bindEvents() {
     });
   }
 
-  // Rescue quiz choices
-  appEl.querySelectorAll("[data-rescue-choice]").forEach((btn) => {
+  // 答題換次數：部件寶石（合字選兩顆、挑字敲一顆）
+  appEl.querySelectorAll("[data-quiz-gem]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      if (!state.rescueQuiz) return;
-      const pick = btn.dataset.rescueChoice;
-      if (pick === state.rescueQuiz.q.answer) {
-        sound.playCorrect();
-        state.moves += 5;
-        state.rescueQuiz = null;
-        showToast("答對了！補充 5 步！", 1100);
-      } else {
-        sound.playWrong();
-        state.rescueQuiz.feedback = "再想想看喔！" + (state.rescueQuiz.q.hint || "");
-        render();
-      }
+      const idx = Number(btn.dataset.quizGem);
+      if (!state.quiz) return;
+      if (state.quiz.q.category === "B") answerQuizGemSingle(idx);
+      else answerQuizGem(idx);
     });
+  });
+  appEl.querySelectorAll("[data-quiz-choice]").forEach((btn) => {
+    btn.addEventListener("click", () => answerQuizChoice(btn.dataset.quizChoice));
   });
 
   // General actions
   appEl.querySelectorAll("[data-action]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const act = btn.dataset.action;
-      if (act === "match-hint") {
+      if (act === "quiz-speak") {
+        const qz = state.quiz;
+        if (!qz) return;
+        const q = qz.q;
+        if (q.category === "C") {
+          if (qz.resolved && q.ttsAfter) sound.playVoice(q.id + "_after", q.ttsAfter);
+        } else if (q.ttsSafe) {
+          sound.playVoice(q.id, q.ttsSafe);
+        }
+      } else if (act === "quiz-continue") {
         sound.playClick();
-        state.showHint = !state.showHint;
-        render();
+        finishQuiz();
+      } else if (act === "open-quiz") {
+        sound.playClick();
+        if (!state.quiz && state.moves <= 0) openRefillQuiz();
       } else if (act === "match-speak") {
         const t = state.stage.targets[state.targetIdx];
         sound.playVoice("target_" + t.char, t.ttsSafe);
@@ -4026,7 +4765,7 @@ window.__GUOYU_TEST__ = {
   getStrokeData: () => STROKE_DATA,
   getValidMovesForNeeded: () => findValidMovesForTypes(state.board, getNeededTypes()),
   attemptSwap: (r1, c1, r2, c2) => attemptSwap(r1, c1, r2, c2),
-  triggerOutOfMoves: () => { state.moves = 0; openRescueQuiz(); },
+  triggerOutOfMoves: () => { state.moves = 0; openRefillQuiz(); },
   openAuditAll: () => { state.screen = "audit"; render(); },
   submitStroke: (pts) => handleUserStrokePoints(pts),
   completeCurrentChar: () => {
