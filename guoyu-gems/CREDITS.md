@@ -18,5 +18,5 @@
 
 ## 語音
 
-- 部分語音由 Kokoro v1.1-zh 產生（Apache-2.0）。
-- 部分語音由 edge-tts 產生。
+- 大部分語音由 edge-tts 產生。
+- 少部分語音由 Kokoro v1.1-zh 產生（Apache-2.0）。
