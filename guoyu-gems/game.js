@@ -165,8 +165,8 @@ const qbeads=()=>{ $("#qbeads").innerHTML=Array.from({length:Q.total},(_,k)=>`<i
 function ask(){ const my=run, q=Q.q=Q.list[Q.i], B=$("#qbody"), O=$("#qopts"); Q.busy=false; Q.wrong=0; Q.step=0; Q.lock=false; qbeads(); over("");
  title(TITLE[q.k]); O.className="qopts"; B.className="qbody "+q.k; if(q.v)snd.get("voice/"+q.v);
  const chars=(a,cls="gemb")=>opts(shuffle(a),x=>x,cls);
- if(q.k==="pick"){ B.innerHTML=`<div class="qw">${[...q.w].map((c,j)=>j===q.i?`<span class="hole">${zh("？",q.z[j])}</span>`:zh(c,q.z[j])).join("")}</div>`; chars([q.a,...q.o]) }
- else if(q.k==="poly"){ B.innerHTML=`<div class="qw">${[...q.w].map((c,j)=>q.i.includes(j)?`<span class="t tgt">${c}</span>`:zh(c,q.z[j])).join("")}</div>`; opts(shuffle([q.a,...q.o]),z=>zh("",z),"zyb") }
+ if(q.k==="pick"){ B.innerHTML=`<div class="qw${q.w.length>3?" w4":""}">${[...q.w].map((c,j)=>j===q.i?`<span class="hole">${zh("？",q.z[j])}</span>`:zh(c,q.z[j])).join("")}</div>`; chars([q.a,...q.o]) }
+ else if(q.k==="poly"){ B.innerHTML=`<div class="qw${q.w.length>3?" w4":""}">${[...q.w].map((c,j)=>q.i.includes(j)?`<span class="t tgt">${c}</span>`:zh(c,q.z[j])).join("")}</div>`; opts(shuffle([q.a,...q.o]),z=>zh("",z),"zyb") }
  else if(q.k==="typo"){ B.innerHTML=`<div class="qs">${glue([...q.t].map((c,j)=>q.z[j]?`<button data-j="${j}">${zh(j===q.i?q.x:c,q.z[j])}</button>`:zh(c,"")))}</div>`; O.innerHTML=""; for(const b of B.querySelectorAll("[data-j]"))b.onclick=()=>pickTypo(b,+b.dataset.j) }
  else if(q.k==="cloze"||q.k==="idiom"){ const s=[...q.t]; B.innerHTML=`<div class="qs">${glue(s.map((c,j)=>j===q.i?`<span class="hole gap">${"？".repeat(q.n>2?2:1)}</span>`:j>q.i&&j<q.i+q.n?"":zh(c,q.z[j])))}</div>`; const m={[q.a]:q.z.slice(q.i,q.i+q.n)}; for(const [w,z] of q.o)m[w]=z; opts(shuffle(Object.keys(m)),w=>sent(w,m[w]),"chip") }
  else if(q.k==="rad"){ B.innerHTML=`<div class="qc">${zh(q.c,q.z)}</div>`; opts(shuffle([q.a,...q.o]),r=>`<b>${r}</b>${SMALL[r]?`<small>${SMALL[r]}</small>`:""}`,"radb") }
@@ -185,8 +185,8 @@ async function choose(b,v){ const my=run, q=Q.q; if(Q.lock)return; if(v!==String
  if(Q.again.length){ const more=[]; for(const x of Q.again){ const y=sibling(x); if(y&&!more.includes(y)&&more.length<2)more.push(y) } Q.again=[]; Q.over=true; if(more.length){ Q.list.push(...more); Q.total=Q.list.length; return ask() } }   // 錯過的字，換一題再考
  snd.hush(); snd.fx("collect"); snd.say(praise()); fx.rain(); await sleep(1500); if(my!==run)return; Q.then() }
 function reveal(q){ const B=$("#qbody"), hi=(t,z,i,n=1)=>glue([...t].map((c,j)=>j>=i&&j<i+n?`<span class="t">${zh(c,z[j])}</span>`:zh(c,z[j])));
- if(q.k==="pick")B.innerHTML=`<div class="qw">${hi(q.w,q.z,q.i)}</div>`;
- else if(q.k==="poly")B.innerHTML=`<div class="qw">${[...q.w].map((c,j)=>q.i.includes(j)?`<span class="t">${zh(c,q.z[j])}</span>`:zh(c,q.z[j])).join("")}</div>`;
+ if(q.k==="pick")B.innerHTML=`<div class="qw${q.w.length>3?" w4":""}">${hi(q.w,q.z,q.i)}</div>`;
+ else if(q.k==="poly")B.innerHTML=`<div class="qw${q.w.length>3?" w4":""}">${[...q.w].map((c,j)=>q.i.includes(j)?`<span class="t">${zh(c,q.z[j])}</span>`:zh(c,q.z[j])).join("")}</div>`;
  else if(q.k==="typo")B.innerHTML=`<div class="qs">${hi(q.t,q.z,q.i)}</div>`;
  else if(q.k==="cloze"||q.k==="idiom")B.innerHTML=`<div class="qs">${hi(q.t,q.z,q.i,q.n)}</div>`;
  else if(q.k==="rad"&&q.f.length)B.innerHTML=`<div class="qc">${zh(q.c,q.z)}</div><div class="kin"><b>${q.a}</b>${q.f.map(c=>`<span>${c}</span>`).join("")}</div>`;
