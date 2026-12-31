@@ -17,6 +17,9 @@ const KEY="gem-garden-final-v1";
 const save=Object.assign({done:{},sel:"8",miss:{},stickers:[],pos:{},sid:0,music:true,voice:true,open:false,how:0},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return {}}})());
 if(!LS.includes(save.sel)&&save.sel!=="all")save.sel=LS[0];
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
+// 第 7、11 課的關卡換過順序：舊存檔裡兩個字都玩過的關卡才算過關
+const OLDST={"7":"郊節 味食 清活 便當 筒盒 奇南 香樣 保平 客安","11":"閒門 闖馬 聞耳 間立 閃力 問巴 怪主 播報 竟東 刻西 扇底"};
+if(!save.st3){ for(const n in OLDST)if(D[n]){ const got=new Set(OLDST[n].split(" ").filter((_,i)=>save.done[n+"-"+i]).join("")); D[n].st.forEach((x,i)=>{ if(got.has(x[0])&&got.has(x[1]))save.done[n+"-"+i]=1; else delete save.done[n+"-"+i] }) } save.st3=1; store() }
 
 /* ---------- 聲音 ---------- */
 const LEN={garden:57.6,match1:128*60/126,match2:112*60/108,write:96*60/76};
@@ -44,12 +47,14 @@ const snd={ctx:null,buf:{},cur:null,name:"",v:null,vEnd:0,
   g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(1,t+.8); s.connect(g).connect(this.mg); s.start(0,st); this.cur={s,g};
   for(const p in this.buf)if(p.startsWith("music/")&&p!=="music/"+k)delete this.buf[p] },
  setMusic(on){ save.music=on; store(); if(!this.ctx)return; this.mg.gain.value=on?.5:0; if(on){const k=this.name;this.name="";this.music(k||"garden")}else if(this.cur){this.cur.s.stop();this.cur=null} },
- hush(){ if(this.v){try{this.v.onended=null;this.v.stop()}catch{} this.v=null; this.duck(false); this.vr&&this.vr(); this.vr=null} this.vq=(this.vq||0)+1 },
+ // 換句子：舊的 60 毫秒淡出，再空 200 毫秒，新的才開始，兩句不會黏在一起
+ hush(){ if(this.v){const t=this.ctx.currentTime; try{this.v.onended=null; if(t>=this.va){ this.vn.gain.setValueAtTime(1,t); this.vn.gain.linearRampToValueAtTime(0,t+.06); this.v.stop(t+.07); this.quiet=t+.27 } else this.v.stop()}catch{} this.v=null; this.duck(false); this.vr&&this.vr(); this.vr=null} this.vq=(this.vq||0)+1 },
  duck(on){ if(this.ctx&&save.music)this.mg.gain.setTargetAtTime(on?.16:.5,this.ctx.currentTime,.12) },
  // 念完才 resolve；新的一句會打斷舊的
- async say(k){ this.hush(); if(!save.voice||!this.ctx)return; const q=this.vq, b=await this.get("voice/"+k); if(q!==this.vq||!b)return;
-  return new Promise(r=>{ const s=this.ctx.createBufferSource(); s.buffer=b; s.connect(this.vg); this.v=s; this.vr=r; this.duck(true);
-   s.onended=()=>{ if(this.v===s){this.v=null;this.duck(false);this.vr=null} r() }; s.start(); setTimeout(r,b.duration*1000+600) }) }
+ async say(k){ if(this.v&&this.vk===k&&this.ctx.currentTime-this.va<.8)return this.vp;   /* 連點喇叭：剛開始念的同一句不重來 */
+  this.hush(); if(!save.voice||!this.ctx)return; const q=this.vq, b=await this.get("voice/"+k); if(q!==this.vq||!b)return;
+  this.vk=k; return this.vp=new Promise(r=>{ const s=this.ctx.createBufferSource(); const g=this.ctx.createGain(), at=Math.max(this.ctx.currentTime,this.quiet||0); s.buffer=b; s.connect(g).connect(this.vg); this.v=s; this.vn=g; this.va=at; this.vr=r; this.duck(true);
+   s.onended=()=>{ if(this.v===s){this.v=null;this.duck(false);this.vr=null} r() }; s.start(at); setTimeout(r,(at-this.ctx.currentTime+b.duration)*1000+600) }) }
 };
 const praise=bag(["p1","p2","p3","p4","p5","p6","p7","p8"]), doneSay=bag(["d1","d2","d3"]), retry=bag(["r1","r2","r3"]);
 
@@ -83,7 +88,7 @@ let played=0;
 /* ---------- 題庫：同一輪不重複，全部做完才從頭來過 ---------- */
 // save.cnt 記每一題做過幾次，關卡、各課複習、總複習共用。每次都從「做過最少次」的題目裡抽，所以一輪沒做完不會重複。
 const ALL={}; for(const n of LS)for(const q of D[n].q){ q.L=n; ALL[q.id]=q }
-const GROUP={pick:["pick","cnt"],rad:["rad","fam"],poly:["poly"],typo:["typo"],cloze:["cloze"],rid:["rid"],idiom:["idiom"]};
+const GROUP={pick:["pick","cnt"],rad:["rad","fam"],poly:["poly"],typo:["typo"],cloze:["cloze"],rid:["rid"],idiom:["idiom"],chain:["chain"],read:["read"]};
 const missOf=id=>id in save.miss?save.miss[id]:(ALL[id]?[0,2,1][ALL[id].m||0]:0);
 if(!save.cnt){ save.cnt={}; for(const id in save.miss)if(ALL[id]||id.startsWith("w-"))save.cnt[id]=1; delete save.bag; delete save.last }   // 舊存檔：回答過的題目算做過一次
 save.recent=(save.recent||[]).filter(id=>ALL[id]); save.redo=(save.redo||[]).filter(id=>ALL[id]);
@@ -108,7 +113,7 @@ function drawMissed(n){ const p=Object.values(ALL).filter(q=>missOf(q.id)>0&&q.k
 function finish(q,redo){ const min=Math.min(...inScope(q.L).filter(x=>x.k!=="idiom"||q.k==="idiom").map(x=>cntOf(x.id))); if(!redo||cntOf(q.id)<=min)save.cnt[q.id]=cntOf(q.id)+1; save.recent=[...save.recent.filter(i=>i!==q.id),q.id].slice(-12) }
 const mark=(id,ok)=>{ const v=Math.max(0,Math.min(4,missOf(id)+(ok?-1:2))); save.miss[id]=v; if(ALL[id])finish(ALL[id],S&&S.review==="miss"); store() };
 // 答錯的字：換同一個字的另一題再考一次（沒做過的才用），沒有就留到「錯過的題目」
-const sibling=q=>{ const c=charOf(q); if(!c)return null; const p=inScope(q.L), min=Math.min(...p.map(x=>cntOf(x.id))); return shuffle(p.filter(x=>x!==q&&charOf(x)===c&&cntOf(x.id)===min&&!Q.list.includes(x)))[0]||null };
+const sibling=q=>{ const c=charOf(q), same=x=>q.k==="chain"||q.k==="read"?x.k===q.k:c&&charOf(x)===c; const p=inScope(q.L), min=Math.min(...p.map(x=>cntOf(x.id))); return shuffle(p.filter(x=>x!==q&&same(x)&&cntOf(x.id)===min&&!Q.list.includes(x)))[0]||null };   // 接龍和讀題：換同一種題目再練一次
 
 /* ---------- 首頁 ---------- */
 const doneIn=L=>D[L].st.filter((_,i)=>save.done[L+"-"+i]).length;
@@ -119,14 +124,14 @@ function home(){ run++; snd.hush(); over(""); const L=save.sel, T=$("#tabs"), P=
  for(const n of [...LS,"all"]){ const full=n!=="all"&&doneIn(n)===D[n].st.length; const b=btn("tab"+(n===L?" on":"")+(full?" full":"")+(n==="all"?" wide":""),n==="all"?"總複習":n,n==="all"?"總複習":`第 ${n} 課`,()=>{ save.sel=n; store(); home() }); T.append(b) }
  P.className="path"+(L==="all"?" few":"");
  if(L==="all"){ $("#ltitle").textContent=LS.length>1?`第 ${LS[0]} 到 ${LS[LS.length-1]} 課一起複習`:`第 ${LS[0]} 課總複習`;
-  for(const [k,t] of [["miss","錯過的題目"],["mix","全部混在一起"],["idiom","成語"]])P.append(btn("node rev",t,t,()=>review("all",k)));
+  for(const [k,t] of [["miss","錯過的題目"],["mix","全部混在一起"],["chain","語詞接龍"],["read","讀題"],["idiom","成語"]])P.append(btn("node rev",t,t,()=>review("all",k)));
   $("#b-go").textContent="開始複習" }
  else { const d=D[L], nx=nextStage(L); $("#ltitle").textContent=`第 ${L} 課　${d.t}`;
   d.st.forEach((s,i)=>{ const ok=unlocked(L,i), b=btn("node"+(save.done[L+"-"+i]?" done":"")+(i===nx?" now":"")+(ok?"":" lock"),s[0]+s[1],`第 ${i+1} 關 ${s[0]}${s[1]}`,()=>stage(L,i)); b.disabled=!ok; P.append(b) });
   P.append(btn("node rev",'<img src="img/st_chest.webp" alt="">複習',"複習寶箱",()=>review(L,"mix")));
   $("#b-go").textContent=doneIn(L)?(nx<0?"打開複習寶箱":"玩下一關"):"開始玩" }
  show("home"); snd.music("garden") }
-const ORDER=["8","10","7","9","11","12"].filter(n=>LS.includes(n));   // 玩的順序
+const ORDER=["8","7","11","10","9","12"].filter(n=>LS.includes(n));   // 玩的順序
 const goOn=()=>{ if(save.sel!=="all"&&nextStage(save.sel)<0){ const n=ORDER.find(l=>nextStage(l)>=0); save.sel=n||"all"; store() } goNext() };   // 一課玩完，自動接下一課；全部玩完接總複習
 const goNext=()=>{ const L=save.sel; if(L==="all")return review("all","miss"); const nx=nextStage(L); nx<0?review(L,"mix"):stage(L,nx) };
 $("#b-go").onclick=()=>{ snd.start(); snd.fx("tap"); goNext() };
@@ -149,15 +154,18 @@ async function meet(){ const my=run, d=S.d; show("play"); $("#goal").innerHTML="
  setTimeout(()=>{ if(my===run&&!go)fx.burst(innerWidth/2,innerHeight/2-60,40,undefined,9) },500);
  await sleep(800); if(my===run&&!go)snd.say(d.v) }
 // 複習：一輪混合題，最後把一個字默寫出來
-function review(L,kind){ run++; const miss=kind==="miss", n=L==="all"?(kind==="idiom"?4:8):6; S={L,n:0,review:kind,k:1,chars:[]}; snd.music("match2");
- const qs=miss?drawMissed(n):draw_(inScope(L).filter(q=>kind!=="idiom"||q.k==="idiom"),null,n);
- quiz(qs,()=>{ if(kind==="idiom")return win(); const cs=[]; for(const l of L==="all"?LS:[L])for(const c in D[l].ch)cs.push([l,c]); const w=([l,c])=>"w-"+c in save.miss?save.miss["w-"+c]:[0,2,1][D[l].ch[c].m||0]; const top=shuffle(cs).sort((a,b)=>cntOf("w-"+a[1])-cntOf("w-"+b[1])||w(b)-w(a))[0]; /* 默寫的字也是全部寫過一輪才重複 */ S.c=top[1]; S.d=D[top[0]].ch[S.c]; write(true) }) }
+function review(L,kind){ run++; const miss=kind==="miss", one=GROUP[kind], n=L==="all"?(kind==="idiom"?4:one?6:8):6; S={L,n:0,review:kind,k:1,chars:[]}; snd.music("match2");
+ const qs=miss?drawMissed(n):draw_(inScope(L).filter(q=>!one||one.includes(q.k)),null,n);
+ quiz(qs,()=>{ if(one)return win(); const cs=[]; for(const l of L==="all"?LS:[L])for(const c in D[l].ch)cs.push([l,c]); const w=([l,c])=>"w-"+c in save.miss?save.miss["w-"+c]:[0,2,1][D[l].ch[c].m||0]; const top=shuffle(cs).sort((a,b)=>cntOf("w-"+a[1])-cntOf("w-"+b[1])||w(b)-w(a))[0]; /* 默寫的字也是全部寫過一輪才重複 */ S.c=top[1]; S.d=D[top[0]].ch[S.c]; write(true) }) }
 // 寫完一個字之後
 async function after(){ const my=run; if(S.review)return win(); if(S.k===0){ S.k=1; MUS(); await snd.say("g_fun"); if(my!==run)return; quiz(draw_(inScope(S.L).filter(q=>q.k!=="idiom"),GROUP[S.kind],4),async()=>{ const me=run; await snd.say("more"); if(me===run)learn() }) } else win() }
 
 /* ---------- 小遊戲 ---------- */
 const SMALL={"水":"氵","手":"扌","人":"亻","心":"忄","艸":"艹","竹":"⺮","火":"灬","刀":"刂","辵":"辶","肉":"月","糸":"糹","攴":"攵","犬":"犭","衣":"衤","示":"礻","足":"⻊"};
-const TITLE={pick:"g_pick",poly:"g_poly",typo:"g_typo",rad:"g_rad",fam:"g_fam",cloze:"g_cloze",idiom:"g_cloze",cnt:"g_cnt",rid:"g_rid"};
+const TITLE={pick:"g_pick",poly:"g_poly",typo:"g_typo",rad:"g_rad",fam:"g_fam",cloze:"g_cloze",idiom:"g_cloze",cnt:"g_cnt",rid:"g_rid",chain:"g_chain",read:"g_read"};
+const askOf=q=>q.k==="read"?q.qv:["pick","typo","rid"].includes(q.k)?q.v:"";   // 出題時要念的句子
+const link=q=>[...q.w].map((c,j)=>j===q.w.length-1?`<span class="t">${zh(c,q.z[j])}</span>`:zh(c,q.z[j])).join("");
+const which=q=>{ const i=q.t.indexOf("哪一"); const p=(a,b)=>glue([...q.t].slice(a,b).map((c,j)=>zh(c,q.z[a+j]))); return p(0,i)+`<span class="wh nb">${p(i,i+3)}</span>`+p(i+3) };   // 「哪一個」標出來：只能選一個
 const title=k=>{ $("#qtitle").innerHTML=sent(...SAY[k]) };
 let Q=null;
 function quiz(list,then){ Q={list:list.slice(),i:0,first:new Set(),again:[],then,total:list.length}; show("quiz"); ask() }
@@ -173,25 +181,30 @@ function ask(){ const my=run, q=Q.q=Q.list[Q.i], B=$("#qbody"), O=$("#qopts"); Q
  else if(q.k==="fam"){ B.innerHTML=`<div class="qc">${zh(q.c,q.z)}</div>`; chars([q.a,...q.o]) }
  else if(q.k==="cnt"){ B.innerHTML=`<div class="qc">${zh(q.c,q.z)}</div>`; opts([q.a,...q.o].sort((a,b)=>a-b),x=>x+"<small>畫</small>","radb") }
  else if(q.k==="rid"){ B.innerHTML=`<div class="qs">${sent(q.t,q.z)}</div>`; chars([q.a,...q.o]) }
- (async()=>{ await sleep(300); if(my!==run||Q.q!==q)return; await snd.say(TITLE[q.k]); if(my!==run||Q.q!==q||Q.lock)return; if(["pick","typo","rid"].includes(q.k)&&q.v)snd.say(q.v) })() }
+ else if(q.k==="chain"){ const one=q.a.length===1; B.innerHTML=`<div class="qch"><span class="wd">${link(q)}</span><i class="ar">➜</i><span class="wd nx">${one?`<span class="t">${zh(q.c,q.tz[0])}</span><span class="hole">${zh("？","")}</span>`:`<span class="hole">${zh("？","")}</span>`}</span></div>`;
+  if(one)chars([q.a,...q.o]); else{ const m={[q.a]:q.tz}; for(const [w,z] of q.o)m[w]=z; opts(shuffle(Object.keys(m)),w=>sent(w,m[w]),"chip") } }
+ else if(q.k==="read"){ B.innerHTML=(q.p?`<div class="qp">${sent(q.p,q.pz)}</div>`:"")+`<div class="qa">${which(q)}</div>`; const m={[q.a]:q.az}; for(const [w,z] of q.o)m[w]=z; const ks=Object.keys(m); opts(shuffle(ks),w=>sent(w,m[w]),"line"+(ks.every(w=>w.length<5)?" sh":"")) }
+ (async()=>{ await sleep(300); if(my!==run||Q.q!==q)return; await snd.say(TITLE[q.k]); if(my!==run||Q.q!==q||Q.lock)return; if(askOf(q))snd.say(askOf(q)) })() }
 function opts(list,html,cls){ const O=$("#qopts"), g=shuffle([0,1,2,3,4]); O.innerHTML=""; O.className="qopts "+cls; list.forEach((v,k)=>{ const b=document.createElement("button"); b.className="opt"; b.innerHTML=html(v); b.dataset.v=v; if(cls==="gemb")b.style.backgroundImage=`url(img/gem_${GEMS[g[k%5]]}.webp)`; b.onclick=()=>choose(b,String(v)); O.append(b) }) }
 function wrong(b){ Q.wrong++; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); snd.fx("no",.6); snd.say("g_think"); const q=Q.q; if(!Q.first.has(q.id)){ Q.first.add(q.id); if(!Q.over)Q.again.push(q) }
  if(Q.wrong>=2){ const e=q.k==="typo"&&!Q.step?$(`[data-j="${q.i}"]`):[...$("#qopts").children].find(x=>x.dataset.v===String(q.a)); e&&e.classList.add("glow") } }
 function pickTypo(b,j){ const q=Q.q; if(Q.lock||Q.step)return; if(j!==q.i)return wrong(b); Q.step=1; Q.wrong=0; b.classList.remove("glow"); b.classList.add("bad"); snd.fx("collect"); fx.at(b,10,4); title("g_typo2"); opts(shuffle([q.a,...q.o,q.x]),x=>x,"gemb"); snd.say("g_typo2") }
 async function choose(b,v){ const my=run, q=Q.q; if(Q.lock)return; if(v!==String(q.a)){ b.classList.add("off"); b.disabled=true; return wrong(b) }
  Q.lock=true; b.classList.remove("glow"); b.classList.add("right"); snd.hush(); snd.fx("fuse",.7); fx.at(b,26,7); mark(q.id,!Q.first.has(q.id)); reveal(q); Q.i++; qbeads();
- let skip; const tap=new Promise(r=>skip=r); $("#quiz").onclick=()=>skip(); await sleep(450); if(my!==run)return; if(q.v)await Promise.race([snd.say(q.v),sleep(7000),tap]); else await Promise.race([sleep(900),tap]); await Promise.race([sleep(q.k==="rad"||q.k==="fam"?1100:600),tap]); $("#quiz").onclick=null; if(my!==run)return;
+ let skip; const tap=new Promise(r=>skip=r); await sleep(450); if(my!==run)return; $("#quiz").onclick=()=>skip();   /* 等 450 毫秒才開始聽「點一下跳過」：答題那一下會往上傳到 #quiz，太早設就會把答對後的句子切掉 */
+ if(q.v)await Promise.race([snd.say(q.v),sleep(7000),tap]); else await Promise.race([sleep(900),tap]); await Promise.race([sleep(q.k==="rad"||q.k==="fam"?1100:600),tap]); $("#quiz").onclick=null; if(my!==run)return;
  if(Q.i<Q.list.length)return ask();
  if(Q.again.length){ const more=[]; for(const x of Q.again){ const y=sibling(x); if(y&&!more.includes(y)&&more.length<2)more.push(y) } Q.again=[]; Q.over=true; if(more.length){ Q.list.push(...more); Q.total=Q.list.length; return ask() } }   // 錯過的字，換一題再考
- snd.hush(); snd.fx("collect"); snd.say(praise()); fx.rain(); await sleep(1500); if(my!==run)return; Q.then() }
+ snd.hush(); snd.fx("collect"); fx.rain(); await Promise.all([Promise.race([snd.say(praise()),sleep(3500)]),sleep(1500)]); if(my!==run)return; Q.then() }
 function reveal(q){ const B=$("#qbody"), hi=(t,z,i,n=1)=>glue([...t].map((c,j)=>j>=i&&j<i+n?`<span class="t">${zh(c,z[j])}</span>`:zh(c,z[j])));
- if(q.k==="pick")B.innerHTML=`<div class="qw${q.w.length>3?" w4":""}">${hi(q.w,q.z,q.i)}</div>`;
+ if(q.k==="chain")B.innerHTML=`<div class="qch"><span class="wd">${link(q)}</span><i class="ar">➜</i><span class="wd nx">${hi(q.t,q.tz,0)}</span></div>`;
+ else if(q.k==="pick")B.innerHTML=`<div class="qw${q.w.length>3?" w4":""}">${hi(q.w,q.z,q.i)}</div>`;
  else if(q.k==="poly")B.innerHTML=`<div class="qw${q.w.length>3?" w4":""}">${[...q.w].map((c,j)=>q.i.includes(j)?`<span class="t">${zh(c,q.z[j])}</span>`:zh(c,q.z[j])).join("")}</div>`;
  else if(q.k==="typo")B.innerHTML=`<div class="qs">${hi(q.t,q.z,q.i)}</div>`;
  else if(q.k==="cloze"||q.k==="idiom")B.innerHTML=`<div class="qs">${hi(q.t,q.z,q.i,q.n)}</div>`;
  else if(q.k==="rad"&&q.f.length)B.innerHTML=`<div class="qc">${zh(q.c,q.z)}</div><div class="kin"><b>${q.a}</b>${q.f.map(c=>`<span>${c}</span>`).join("")}</div>`;
  else if(q.k==="fam")B.innerHTML=`<div class="qc">${zh(q.c,q.z)}</div><div class="kin"><b>${q.r}</b><span>${q.c}</span><span>${q.a}</span></div>` }
-$("#b-qsay").onclick=()=>{ if(!Q||Q.lock)return; const q=Q.q, my=run; (async()=>{ await snd.say(q.k==="typo"&&Q.step?"g_typo2":TITLE[q.k]); if(my===run&&Q.q===q&&!Q.lock&&["pick","typo","rid"].includes(q.k)&&q.v)snd.say(q.v) })() };
+$("#b-qsay").onclick=()=>{ if(!Q||Q.lock)return; const q=Q.q, my=run; (async()=>{ await snd.say(q.k==="typo"&&Q.step?"g_typo2":TITLE[q.k]); if(my===run&&Q.q===q&&!Q.lock&&askOf(q))snd.say(askOf(q)) })() };
 
 /* ---------- 寶石盤 ---------- */
 function board(){ const my=run, d=S.d; S.parts=d.p; S.got=[0,0]; S.busy=false; S.sel=null; S.combo=0;

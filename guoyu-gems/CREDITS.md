@@ -10,7 +10,7 @@
 ## 字體
 
 - Huninn：SIL Open Font License（OFL）
-- LXGW WenKai TC：SIL Open Font License（OFL）
+- 全字庫正楷體 TW-Kai 98.1（國家發展委員會）：政府資料開放授權條款第 1 版
 
 ## 音色庫
 
