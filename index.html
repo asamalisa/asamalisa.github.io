@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="姊姊的學習遊戲屋" />
   <meta name="theme-color" content="#f4e4c8" />
-  <meta name="description" content="姊姊的學習遊戲屋：寶石花園、語句芽園、甜點魔法屋。" />
+  <meta name="description" content="姊姊的學習遊戲屋：寶石花園、寶石蛋糕店、語句芽園、甜點魔法屋。" />
   <title>姊姊的學習遊戲屋</title>
   <style>
     :root {
@@ -188,6 +188,10 @@
     .gems .kicker { background: #fff1c9; color: #8a5a12; }
     .gems .go { color: #8a5a12; }
 
+    .cake .card-art { background: linear-gradient(180deg, #ffe3f0, #f9c3dc); }
+    .cake .kicker { background: #ffe3f0; color: #a63a72; }
+    .cake .go { color: #a63a72; }
+
     .sprout .card-art { background: linear-gradient(180deg, #d9f3ff, #b7e4b0); }
     .sprout .kicker { background: #e5f6d8; color: #2f6d32; }
     .sprout .go { color: #2f6d32; }
@@ -215,17 +219,12 @@
       .card { min-height: 280px; }
       .card-art { min-height: 150px; }
       .card-art svg { width: 124px; height: 124px; }
-      .sweet { grid-column: 1 / -1; max-width: 520px; justify-self: center; width: 100%; }
     }
 
     @media (min-width: 980px) and (orientation: landscape),
            (min-width: 1024px) {
       .grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-      .sweet {
-        grid-column: auto;
-        max-width: none;
+        grid-template-columns: repeat(4, 1fr);
       }
       .card { min-height: 340px; }
     }
@@ -287,6 +286,25 @@
           <h2>寶石花園</h2>
           <p>小二國語第 7 到 12 課期末複習。合成寶石、照筆順寫字，把花園佈置起來。</p>
           <span class="go">走進花園</span>
+        </div>
+      </a>
+
+      <a class="card cake" href="./math-gems/">
+        <div class="card-art">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <ellipse cx="60" cy="98" rx="44" ry="8" fill="#fff8ec" stroke="#a63a72" stroke-width="3"/>
+            <rect x="26" y="66" width="68" height="30" rx="8" fill="#fff8ec" stroke="#a63a72" stroke-width="3"/>
+            <path d="M26 76c6 8 11 8 17 0 6 8 11 8 17 0 6 8 11 8 17 0 6 8 11 8 17 0v-4c0-4-3-6-8-6H34c-5 0-8 2-8 6z" fill="#ff9ec3" stroke="#a63a72" stroke-width="2.4" stroke-linejoin="round"/>
+            <rect x="38" y="46" width="44" height="22" rx="7" fill="#c7a4f0" stroke="#a63a72" stroke-width="3"/>
+            <polygon points="60,16 74,27 60,46 46,27" fill="#8edcbb" stroke="#a63a72" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M46 27h28" stroke="#a63a72" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <span class="kicker">小二數學</span>
+          <h2>寶石蛋糕店</h2>
+          <p>小二數學期末複習：兩步驟加減、乘法、容量與重量。答對就能裝飾蛋糕。</p>
+          <span class="go">走進蛋糕店</span>
         </div>
       </a>
 
