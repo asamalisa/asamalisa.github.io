@@ -252,6 +252,14 @@
       .card-art { min-height: 118px; }
       .card-art svg { width: 96px; height: 96px; }
     }
+    .section { margin: 30px 6px 0; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: clamp(1.25rem, 3.4vw, 1.6rem); letter-spacing: .08em; line-height: 1.3; }
+    .section::before, .section::after { content: ""; flex: 1; max-width: 160px; height: 3px; border-radius: 2px; background: #e2c08a; }
+    .jump { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; padding: 0 20px; border-radius: 999px; background: #e1f0ff; color: #1f5f9e; border: 2px solid currentColor; font-weight: 700; letter-spacing: .06em; text-decoration: none; }
+    .bro .card-art { padding: 0; min-height: 0; aspect-ratio: 4 / 3; background: #bfe9ff; }
+    .bro .card-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bro .card-body { padding-top: 14px; }
+    .bro .kicker { background: #e1f0ff; color: #1f5f9e; }
+    .bro .go { color: #1f5f9e; }
   </style>
 </head>
 <body>
@@ -267,6 +275,7 @@
       </svg>
       <h1>姊姊的學習遊戲屋</h1>
       <p class="lead">打開故事書，選一間小屋開始練習。國語、英語和數學，都可以在這裡慢慢玩、慢慢學會。</p>
+      <a class="jump" href="#bro">弟弟的遊戲在下面</a>
     </header>
 
     <section class="grid" aria-label="學習遊戲">
@@ -303,7 +312,7 @@
         <div class="card-body">
           <span class="kicker">小二數學</span>
           <h2>寶石蛋糕店</h2>
-          <p>小二數學期末複習：兩步驟加減、乘法、容量與重量。答對就能裝飾蛋糕。</p>
+          <p>小二數學期末複習：兩步驟加減、乘法、幾時幾分、容量與重量。答對就能裝飾蛋糕。</p>
           <span class="go">走進蛋糕店</span>
         </div>
       </a>
@@ -346,6 +355,46 @@
           <span class="go">走進魔法屋</span>
         </div>
       </a>
+    </section>
+
+    <h2 class="section" id="bro">弟弟的遊戲</h2>
+    <section class="grid" aria-label="弟弟的遊戲">
+      <a class="card bro" href="./bro-ttt/">
+        <div class="card-art"><img src="./bro-hub/ttt.webp" alt="" width="800" height="600" loading="lazy" decoding="async"></div>
+          <div class="card-body">
+            <span class="kicker">注音 · 數字 · 英文</span>
+            <h2>小車手井字遊戲</h2>
+            <p>答對一題就能放一個圈圈，和機器人比賽連成一線。</p>
+            <span class="go">開始玩</span>
+          </div>
+        </a>
+      <a class="card bro" href="./bro-race/">
+        <div class="card-art"><img src="./bro-hub/race.webp" alt="" width="800" height="600" loading="lazy" decoding="async"></div>
+          <div class="card-body">
+            <span class="kicker">數字 · ABC · 注音</span>
+            <h2>小賽車手派對</h2>
+            <p>選一台賽車，答對題目就往前衝。</p>
+            <span class="go">開始玩</span>
+          </div>
+        </a>
+      <a class="card bro" href="./bro-words/">
+        <div class="card-art"><img src="./bro-hub/eng.webp" alt="" width="800" height="600" loading="lazy" decoding="async"></div>
+          <div class="card-body">
+            <span class="kicker">英文</span>
+            <h2>弟弟的英文賽車</h2>
+            <p>Sight Words 認字卡、單字和拼字，聽到哪個字就開進那個門。</p>
+            <span class="go">開始玩</span>
+          </div>
+        </a>
+      <a class="card bro" href="./bro-books/">
+        <div class="card-art"><img src="./bro-hub/books.webp" alt="" width="800" height="600" loading="lazy" decoding="async"></div>
+          <div class="card-body">
+            <span class="kicker">數學 · 自然發音</span>
+            <h2>弟弟的課本闖關</h2>
+            <p>找數字、描數字、走數字迷宮，還有自然發音。</p>
+            <span class="go">開始玩</span>
+          </div>
+        </a>
     </section>
 
     <p class="note">點一張卡片就能開始。適合 iPad 與 iPhone 直向、橫向使用。</p>

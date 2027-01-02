@@ -17,9 +17,9 @@ const KEY="gem-garden-final-v1";
 const save=Object.assign({done:{},sel:"8",miss:{},stickers:[],pos:{},sid:0,music:true,voice:true,open:false,how:0},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return {}}})());
 if(!LS.includes(save.sel)&&save.sel!=="all")save.sel=LS[0];
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
-// 第 7、11 課的關卡換過順序：舊存檔裡兩個字都玩過的關卡才算過關
-const OLDST={"7":"郊節 味食 清活 便當 筒盒 奇南 香樣 保平 客安","11":"閒門 闖馬 聞耳 間立 閃力 問巴 怪主 播報 竟東 刻西 扇底"};
-if(!save.st3){ for(const n in OLDST)if(D[n]){ const got=new Set(OLDST[n].split(" ").filter((_,i)=>save.done[n+"-"+i]).join("")); D[n].st.forEach((x,i)=>{ if(got.has(x[0])&&got.has(x[1]))save.done[n+"-"+i]=1; else delete save.done[n+"-"+i] }) } save.st3=1; store() }
+// 第 7、11、12 課的關卡換過順序：舊存檔裡兩個字都玩過的關卡才算過關。save.st3：沒有=第一版的順序，1=12/30 的順序，2=現在
+const ST12="指曲 伸首 掌身 撥波 作詩 脖肚 倒念 浮項 隻體", OLDST=save.st3?{"11":"立刻 閒門 闖馬 聞耳 間閃 問力 怪巴 主播 報竟 東西 扇底","12":ST12}:{"7":"郊節 味食 清活 便當 筒盒 奇南 香樣 保平 客安","11":"閒門 闖馬 聞耳 間立 閃力 問巴 怪主 播報 竟東 刻西 扇底","12":ST12};
+if((save.st3||0)<2){ for(const n in OLDST)if(D[n]){ const got=new Set(OLDST[n].split(" ").filter((_,i)=>save.done[n+"-"+i]).join("")); D[n].st.forEach((x,i)=>{ if(got.has(x[0])&&got.has(x[1]))save.done[n+"-"+i]=1; else delete save.done[n+"-"+i] }) } save.st3=2; store() }
 
 /* ---------- 聲音 ---------- */
 const LEN={garden:57.6,match1:128*60/126,match2:112*60/108,write:96*60/76};
@@ -88,13 +88,13 @@ let played=0;
 /* ---------- 題庫：同一輪不重複，全部做完才從頭來過 ---------- */
 // save.cnt 記每一題做過幾次，關卡、各課複習、總複習共用。每次都從「做過最少次」的題目裡抽，所以一輪沒做完不會重複。
 const ALL={}; for(const n of LS)for(const q of D[n].q){ q.L=n; ALL[q.id]=q }
-const GROUP={pick:["pick","cnt"],rad:["rad","fam"],poly:["poly"],typo:["typo"],cloze:["cloze"],rid:["rid"],idiom:["idiom"],chain:["chain"],read:["read"]};
-const missOf=id=>id in save.miss?save.miss[id]:(ALL[id]?[0,2,1][ALL[id].m||0]:0);
+const GROUP={pick:["pick","cnt"],rad:["rad","fam"],poly:["poly"],typo:["typo"],cloze:["cloze"],rid:["rid"],idiom:["idiom"],chain:["chain"],read:["read"],ox:["ox"]};
+const missOf=id=>id in save.miss?save.miss[id]:(ALL[id]?[0,2,1,3][ALL[id].m||0]:0);   // m：1 要多練、2 也要練、3 最先練
 if(!save.cnt){ save.cnt={}; for(const id in save.miss)if(ALL[id]||id.startsWith("w-"))save.cnt[id]=1; delete save.bag; delete save.last }   // 舊存檔：回答過的題目算做過一次
 save.recent=(save.recent||[]).filter(id=>ALL[id]); save.redo=(save.redo||[]).filter(id=>ALL[id]);
 const cntOf=id=>save.cnt[id]||0;
 const charOf=q=>q.c||(["pick","typo","rid"].includes(q.k)?q.a:q.k==="poly"?[...q.w][q.i[0]]:q.k==="cloze"&&q.n===1?q.a:"");   // 這一題在考哪個字
-const charMiss=()=>{ const m={}; for(const id in ALL){ const c=ALL[id].L+charOf(ALL[id]); m[c]=Math.max(m[c]||0,missOf(id)) } return q=>m[q.L+charOf(q)]||0 };
+const charMiss=()=>{ const m={}; for(const id in ALL){ if(!charOf(ALL[id]))continue; const c=ALL[id].L+charOf(ALL[id]); m[c]=Math.max(m[c]||0,missOf(id)) } return q=>charOf(q)?m[q.L+charOf(q)]||0:missOf(q.id) };
 const inScope=L=>Object.values(ALL).filter(q=>L==="all"||q.L===L);
 // 從 pool 抽 n 題；kinds 是這一關的題型，不夠就用同一課其他沒做過的題型補
 function draw_(pool,kinds,n){ const hot=charMiss(), out=[], has=q=>out.includes(q), clash=q=>out.some(o=>charOf(q)&&charOf(o)===charOf(q)&&o.L===q.L||(o.w||o.t||0)===(q.w||q.t));
@@ -113,7 +113,7 @@ function drawMissed(n){ const p=Object.values(ALL).filter(q=>missOf(q.id)>0&&q.k
 function finish(q,redo){ const min=Math.min(...inScope(q.L).filter(x=>x.k!=="idiom"||q.k==="idiom").map(x=>cntOf(x.id))); if(!redo||cntOf(q.id)<=min)save.cnt[q.id]=cntOf(q.id)+1; save.recent=[...save.recent.filter(i=>i!==q.id),q.id].slice(-12) }
 const mark=(id,ok)=>{ const v=Math.max(0,Math.min(4,missOf(id)+(ok?-1:2))); save.miss[id]=v; if(ALL[id])finish(ALL[id],S&&S.review==="miss"); store() };
 // 答錯的字：換同一個字的另一題再考一次（沒做過的才用），沒有就留到「錯過的題目」
-const sibling=q=>{ const c=charOf(q), same=x=>q.k==="chain"||q.k==="read"?x.k===q.k:c&&charOf(x)===c; const p=inScope(q.L), min=Math.min(...p.map(x=>cntOf(x.id))); return shuffle(p.filter(x=>x!==q&&same(x)&&cntOf(x.id)===min&&!Q.list.includes(x)))[0]||null };   // 接龍和讀題：換同一種題目再練一次
+const sibling=q=>{ const c=charOf(q), same=x=>["chain","read","ox"].includes(q.k)?x.k===q.k:c&&charOf(x)===c; const p=inScope(q.L), min=Math.min(...p.map(x=>cntOf(x.id))); return shuffle(p.filter(x=>x!==q&&same(x)&&cntOf(x.id)===min&&!Q.list.includes(x)))[0]||null };   // 接龍和讀題：換同一種題目再練一次
 
 /* ---------- 首頁 ---------- */
 const doneIn=L=>D[L].st.filter((_,i)=>save.done[L+"-"+i]).length;
@@ -124,7 +124,7 @@ function home(){ run++; snd.hush(); over(""); const L=save.sel, T=$("#tabs"), P=
  for(const n of [...LS,"all"]){ const full=n!=="all"&&doneIn(n)===D[n].st.length; const b=btn("tab"+(n===L?" on":"")+(full?" full":"")+(n==="all"?" wide":""),n==="all"?"總複習":n,n==="all"?"總複習":`第 ${n} 課`,()=>{ save.sel=n; store(); home() }); T.append(b) }
  P.className="path"+(L==="all"?" few":"");
  if(L==="all"){ $("#ltitle").textContent=LS.length>1?`第 ${LS[0]} 到 ${LS[LS.length-1]} 課一起複習`:`第 ${LS[0]} 課總複習`;
-  for(const [k,t] of [["miss","錯過的題目"],["mix","全部混在一起"],["chain","語詞接龍"],["read","讀題"],["idiom","成語"]])P.append(btn("node rev",t,t,()=>review("all",k)));
+  for(const [k,t] of [["miss","錯過的題目"],["mix","全部混在一起"],["chain","語詞接龍"],["read","讀題"],["ox","對還是不對"],["idiom","成語"]])P.append(btn("node rev",t,t,()=>review("all",k)));
   $("#b-go").textContent="開始複習" }
  else { const d=D[L], nx=nextStage(L); $("#ltitle").textContent=`第 ${L} 課　${d.t}`;
   d.st.forEach((s,i)=>{ const ok=unlocked(L,i), b=btn("node"+(save.done[L+"-"+i]?" done":"")+(i===nx?" now":"")+(ok?"":" lock"),s[0]+s[1],`第 ${i+1} 關 ${s[0]}${s[1]}`,()=>stage(L,i)); b.disabled=!ok; P.append(b) });
@@ -156,22 +156,23 @@ async function meet(){ const my=run, d=S.d; show("play"); $("#goal").innerHTML="
 // 複習：一輪混合題，最後把一個字默寫出來
 function review(L,kind){ run++; const miss=kind==="miss", one=GROUP[kind], n=L==="all"?(kind==="idiom"?4:one?6:8):6; S={L,n:0,review:kind,k:1,chars:[]}; snd.music("match2");
  const qs=miss?drawMissed(n):draw_(inScope(L).filter(q=>!one||one.includes(q.k)),null,n);
- quiz(qs,()=>{ if(one)return win(); const cs=[]; for(const l of L==="all"?LS:[L])for(const c in D[l].ch)cs.push([l,c]); const w=([l,c])=>"w-"+c in save.miss?save.miss["w-"+c]:[0,2,1][D[l].ch[c].m||0]; const top=shuffle(cs).sort((a,b)=>cntOf("w-"+a[1])-cntOf("w-"+b[1])||w(b)-w(a))[0]; /* 默寫的字也是全部寫過一輪才重複 */ S.c=top[1]; S.d=D[top[0]].ch[S.c]; write(true) }) }
+ quiz(qs,()=>{ if(one)return win(); const cs=[]; for(const l of L==="all"?LS:[L])for(const c in D[l].ch)cs.push([l,c]); const w=([l,c])=>"w-"+c in save.miss?save.miss["w-"+c]:[0,2,1,3][D[l].ch[c].m||0]; const top=shuffle(cs).sort((a,b)=>cntOf("w-"+a[1])-cntOf("w-"+b[1])||w(b)-w(a))[0]; /* 默寫的字也是全部寫過一輪才重複 */ S.c=top[1]; S.d=D[top[0]].ch[S.c]; write(true) }) }
 // 寫完一個字之後
 async function after(){ const my=run; if(S.review)return win(); if(S.k===0){ S.k=1; MUS(); await snd.say("g_fun"); if(my!==run)return; quiz(draw_(inScope(S.L).filter(q=>q.k!=="idiom"),GROUP[S.kind],4),async()=>{ const me=run; await snd.say("more"); if(me===run)learn() }) } else win() }
 
 /* ---------- 小遊戲 ---------- */
 const SMALL={"水":"氵","手":"扌","人":"亻","心":"忄","艸":"艹","竹":"⺮","火":"灬","刀":"刂","辵":"辶","肉":"月","糸":"糹","攴":"攵","犬":"犭","衣":"衤","示":"礻","足":"⻊"};
-const TITLE={pick:"g_pick",poly:"g_poly",typo:"g_typo",rad:"g_rad",fam:"g_fam",cloze:"g_cloze",idiom:"g_cloze",cnt:"g_cnt",rid:"g_rid",chain:"g_chain",read:"g_read"};
-const askOf=q=>q.k==="read"?q.qv:["pick","typo","rid"].includes(q.k)?q.v:"";   // 出題時要念的句子
+const TITLE={pick:"g_pick",poly:"g_poly",typo:"g_typo",rad:"g_rad",fam:"g_fam",cloze:"g_cloze",idiom:"g_cloze",cnt:"g_cnt",rid:"g_rid",chain:"g_chain",read:"g_read",ox:"g_ox"}, titleOf=q=>q.f&&q.k==="chain"?"g_chain0":TITLE[q.k];
+const askOf=q=>q.qv?q.qv:["pick","typo","rid"].includes(q.k)?q.v:"";   // 出題時要念的句子
 const link=q=>[...q.w].map((c,j)=>j===q.w.length-1?`<span class="t">${zh(c,q.z[j])}</span>`:zh(c,q.z[j])).join("");
 const which=q=>{ const i=q.t.indexOf("哪一"); const p=(a,b)=>glue([...q.t].slice(a,b).map((c,j)=>zh(c,q.z[a+j]))); return p(0,i)+`<span class="wh nb">${p(i,i+3)}</span>`+p(i+3) };   // 「哪一個」標出來：只能選一個
 const title=k=>{ $("#qtitle").innerHTML=sent(...SAY[k]) };
+const OXI={"對":'<svg viewBox="0 0 40 40" fill="none" stroke="#3fb98a" stroke-width="5" aria-hidden="true"><circle cx="20" cy="20" r="14"/></svg>',"不對":'<svg class="no" viewBox="0 0 40 40" fill="none" stroke="#f0709a" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M8 8L32 32M32 8L8 32"/></svg>'};
 let Q=null;
 function quiz(list,then){ Q={list:list.slice(),i:0,first:new Set(),again:[],then,total:list.length}; show("quiz"); ask() }
 const qbeads=()=>{ $("#qbeads").innerHTML=Array.from({length:Q.total},(_,k)=>`<i class="${k<Q.i?"on":k===Q.i?"cur":""}"></i>`).join("") };
 function ask(){ const my=run, q=Q.q=Q.list[Q.i], B=$("#qbody"), O=$("#qopts"); Q.busy=false; Q.wrong=0; Q.step=0; Q.lock=false; qbeads(); over("");
- title(TITLE[q.k]); O.className="qopts"; B.className="qbody "+q.k; if(q.v)snd.get("voice/"+q.v);
+ title(titleOf(q)); O.className="qopts"; B.className="qbody "+q.k; if(q.v)snd.get("voice/"+q.v);
  const chars=(a,cls="gemb")=>opts(shuffle(a),x=>x,cls);
  if(q.k==="pick"){ B.innerHTML=`<div class="qw${q.w.length>3?" w4":""}">${[...q.w].map((c,j)=>j===q.i?`<span class="hole">${zh("？",q.z[j])}</span>`:zh(c,q.z[j])).join("")}</div>`; chars([q.a,...q.o]) }
  else if(q.k==="poly"){ B.innerHTML=`<div class="qw${q.w.length>3?" w4":""}">${[...q.w].map((c,j)=>q.i.includes(j)?`<span class="t tgt">${c}</span>`:zh(c,q.z[j])).join("")}</div>`; opts(shuffle([q.a,...q.o]),z=>zh("",z),"zyb") }
@@ -181,10 +182,12 @@ function ask(){ const my=run, q=Q.q=Q.list[Q.i], B=$("#qbody"), O=$("#qopts"); Q
  else if(q.k==="fam"){ B.innerHTML=`<div class="qc">${zh(q.c,q.z)}</div>`; chars([q.a,...q.o]) }
  else if(q.k==="cnt"){ B.innerHTML=`<div class="qc">${zh(q.c,q.z)}</div>`; opts([q.a,...q.o].sort((a,b)=>a-b),x=>x+"<small>畫</small>","radb") }
  else if(q.k==="rid"){ B.innerHTML=`<div class="qs">${sent(q.t,q.z)}</div>`; chars([q.a,...q.o]) }
+ else if(q.k==="chain"&&q.f){ B.innerHTML=`<div class="qch"><span class="wd"><span class="hole">${zh("？","")}</span><span class="t">${zh(q.c,q.z[1])}</span></span><i class="ar">➜</i><span class="wd nx"><span class="t">${zh(q.c,q.tz[0])}</span>${zh(q.t[1],q.tz[1])}</span></div>`; chars([q.a,...q.o]) }
+ else if(q.k==="ox"){ B.innerHTML=`<div class="qs">${sent(q.t,q.z)}</div>`; opts(["對","不對"],w=>OXI[w]+sent(w,w==="對"?["ㄉㄨㄟˋ"]:["ㄅㄨˊ","ㄉㄨㄟˋ"]),"ox") }
  else if(q.k==="chain"){ const one=q.a.length===1; B.innerHTML=`<div class="qch"><span class="wd">${link(q)}</span><i class="ar">➜</i><span class="wd nx">${one?`<span class="t">${zh(q.c,q.tz[0])}</span><span class="hole">${zh("？","")}</span>`:`<span class="hole">${zh("？","")}</span>`}</span></div>`;
   if(one)chars([q.a,...q.o]); else{ const m={[q.a]:q.tz}; for(const [w,z] of q.o)m[w]=z; opts(shuffle(Object.keys(m)),w=>sent(w,m[w]),"chip") } }
  else if(q.k==="read"){ B.innerHTML=(q.p?`<div class="qp">${sent(q.p,q.pz)}</div>`:"")+`<div class="qa">${which(q)}</div>`; const m={[q.a]:q.az}; for(const [w,z] of q.o)m[w]=z; const ks=Object.keys(m); opts(shuffle(ks),w=>sent(w,m[w]),"line"+(ks.every(w=>w.length<5)?" sh":"")) }
- (async()=>{ await sleep(300); if(my!==run||Q.q!==q)return; await snd.say(TITLE[q.k]); if(my!==run||Q.q!==q||Q.lock)return; if(askOf(q))snd.say(askOf(q)) })() }
+ (async()=>{ await sleep(300); if(my!==run||Q.q!==q)return; await snd.say(titleOf(q)); if(my!==run||Q.q!==q||Q.lock)return; if(askOf(q))snd.say(askOf(q)) })() }
 function opts(list,html,cls){ const O=$("#qopts"), g=shuffle([0,1,2,3,4]); O.innerHTML=""; O.className="qopts "+cls; list.forEach((v,k)=>{ const b=document.createElement("button"); b.className="opt"; b.innerHTML=html(v); b.dataset.v=v; if(cls==="gemb")b.style.backgroundImage=`url(img/gem_${GEMS[g[k%5]]}.webp)`; b.onclick=()=>choose(b,String(v)); O.append(b) }) }
 function wrong(b){ Q.wrong++; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); snd.fx("no",.6); snd.say("g_think"); const q=Q.q; if(!Q.first.has(q.id)){ Q.first.add(q.id); if(!Q.over)Q.again.push(q) }
  if(Q.wrong>=2){ const e=q.k==="typo"&&!Q.step?$(`[data-j="${q.i}"]`):[...$("#qopts").children].find(x=>x.dataset.v===String(q.a)); e&&e.classList.add("glow") } }
@@ -198,13 +201,14 @@ async function choose(b,v){ const my=run, q=Q.q; if(Q.lock)return; if(v!==String
  snd.hush(); snd.fx("collect"); fx.rain(); await Promise.all([Promise.race([snd.say(praise()),sleep(3500)]),sleep(1500)]); if(my!==run)return; Q.then() }
 function reveal(q){ const B=$("#qbody"), hi=(t,z,i,n=1)=>glue([...t].map((c,j)=>j>=i&&j<i+n?`<span class="t">${zh(c,z[j])}</span>`:zh(c,z[j])));
  if(q.k==="chain")B.innerHTML=`<div class="qch"><span class="wd">${link(q)}</span><i class="ar">➜</i><span class="wd nx">${hi(q.t,q.tz,0)}</span></div>`;
+ else if(q.k==="ox"){ if(q.e)B.innerHTML=`<div class="qs was">${sent(q.t,q.z)}</div><div class="qs">${sent(q.e,q.ez)}</div>` }
  else if(q.k==="pick")B.innerHTML=`<div class="qw${q.w.length>3?" w4":""}">${hi(q.w,q.z,q.i)}</div>`;
  else if(q.k==="poly")B.innerHTML=`<div class="qw${q.w.length>3?" w4":""}">${[...q.w].map((c,j)=>q.i.includes(j)?`<span class="t">${zh(c,q.z[j])}</span>`:zh(c,q.z[j])).join("")}</div>`;
  else if(q.k==="typo")B.innerHTML=`<div class="qs">${hi(q.t,q.z,q.i)}</div>`;
  else if(q.k==="cloze"||q.k==="idiom")B.innerHTML=`<div class="qs">${hi(q.t,q.z,q.i,q.n)}</div>`;
  else if(q.k==="rad"&&q.f.length)B.innerHTML=`<div class="qc">${zh(q.c,q.z)}</div><div class="kin"><b>${q.a}</b>${q.f.map(c=>`<span>${c}</span>`).join("")}</div>`;
  else if(q.k==="fam")B.innerHTML=`<div class="qc">${zh(q.c,q.z)}</div><div class="kin"><b>${q.r}</b><span>${q.c}</span><span>${q.a}</span></div>` }
-$("#b-qsay").onclick=()=>{ if(!Q||Q.lock)return; const q=Q.q, my=run; (async()=>{ await snd.say(q.k==="typo"&&Q.step?"g_typo2":TITLE[q.k]); if(my===run&&Q.q===q&&!Q.lock&&askOf(q))snd.say(askOf(q)) })() };
+$("#b-qsay").onclick=()=>{ if(!Q||Q.lock)return; const q=Q.q, my=run; (async()=>{ await snd.say(q.k==="typo"&&Q.step?"g_typo2":titleOf(q)); if(my===run&&Q.q===q&&!Q.lock&&askOf(q))snd.say(askOf(q)) })() };
 
 /* ---------- 寶石盤 ---------- */
 function board(){ const my=run, d=S.d; S.parts=d.p; S.got=[0,0]; S.busy=false; S.sel=null; S.combo=0;
